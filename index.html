@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网络拓扑图 - Network Topology Editor</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="logo">
+        <i class="fas fa-project-diagram"></i>
+        <span>NetTopo</span>
+      </div>
+      <div class="toolbar-divider"></div>
+      <button class="tool-btn" id="btnAddRouter" title="添加路由器">
+        <i class="fas fa-server"></i>
+        <span>路由器</span>
+      </button>
+      <button class="tool-btn" id="btnAddSwitch" title="添加交换机">
+        <i class="fas fa-network-wired"></i>
+        <span>交换机</span>
+      </button>
+      <button class="tool-btn" id="btnAddServer" title="添加服务器">
+        <i class="fas fa-database"></i>
+        <span>服务器</span>
+      </button>
+      <button class="tool-btn" id="btnAddPC" title="添加终端">
+        <i class="fas fa-desktop"></i>
+        <span>终端</span>
+      </button>
+      <button class="tool-btn" id="btnAddFirewall" title="添加防火墙">
+        <i class="fas fa-shield-halved"></i>
+        <span>防火墙</span>
+      </button>
+      <button class="tool-btn" id="btnAddCloud" title="添加云">
+        <i class="fas fa-cloud"></i>
+        <span>云</span>
+      </button>
+      <div class="toolbar-divider"></div>
+      <button class="tool-btn" id="btnAddEdge" title="添加连线">
+        <i class="fas fa-link"></i>
+        <span>连线</span>
+      </button>
+      <button class="tool-btn danger" id="btnDelete" title="删除选中">
+        <i class="fas fa-trash"></i>
+        <span>删除</span>
+      </button>
+    </div>
+    <div class="toolbar-right">
+      <button class="tool-btn" id="btnFit" title="适应画布">
+        <i class="fas fa-expand"></i>
+      </button>
+      <button class="tool-btn" id="btnExport" title="导出 JSON">
+        <i class="fas fa-file-export"></i>
+      </button>
+      <button class="tool-btn" id="btnImport" title="导入 JSON">
+        <i class="fas fa-file-import"></i>
+      </button>
+      <button class="tool-btn" id="btnScreenshot" title="导出图片">
+        <i class="fas fa-camera"></i>
+      </button>
+      <button class="tool-btn" id="btnClear" title="清空画布">
+        <i class="fas fa-eraser"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Left Panel: Device Templates -->
+    <div class="side-panel left-panel" id="leftPanel">
+      <div class="panel-header">
+        <h3><i class="fas fa-shapes"></i> 设备模板</h3>
+        <button class="panel-toggle" id="toggleLeft"><i class="fas fa-chevron-left"></i></button>
+      </div>
+      <div class="panel-body">
+        <div class="template-group">
+          <h4>网络设备</h4>
+          <div class="template-item" draggable="true" data-type="router">
+            <div class="template-icon router"><i class="fas fa-server"></i></div>
+            <span>路由器</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="switch">
+            <div class="template-icon switch"><i class="fas fa-network-wired"></i></div>
+            <span>交换机</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="firewall">
+            <div class="template-icon firewall"><i class="fas fa-shield-halved"></i></div>
+            <span>防火墙</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="loadbalancer">
+            <div class="template-icon loadbalancer"><i class="fas fa-balance-scale"></i></div>
+            <span>负载均衡</span>
+          </div>
+        </div>
+        <div class="template-group">
+          <h4>终端设备</h4>
+          <div class="template-item" draggable="true" data-type="server">
+            <div class="template-icon server"><i class="fas fa-database"></i></div>
+            <span>服务器</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="pc">
+            <div class="template-icon pc"><i class="fas fa-desktop"></i></div>
+            <span>PC</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="laptop">
+            <div class="template-icon laptop"><i class="fas fa-laptop"></i></div>
+            <span>笔记本</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="phone">
+            <div class="template-icon phone"><i class="fas fa-mobile-alt"></i></div>
+            <span>手机</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="printer">
+            <div class="template-icon printer"><i class="fas fa-print"></i></div>
+            <span>打印机</span>
+          </div>
+        </div>
+        <div class="template-group">
+          <h4>其他</h4>
+          <div class="template-item" draggable="true" data-type="cloud">
+            <div class="template-icon cloud"><i class="fas fa-cloud"></i></div>
+            <span>云 / Internet</span>
+          </div>
+          <div class="template-item" draggable="true" data-type="wireless">
+            <div class="template-icon wireless"><i class="fas fa-wifi"></i></div>
+            <span>无线 AP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-container">
+      <div id="topology" class="topology-canvas"></div>
+      <div class="status-bar">
+        <span id="statusInfo">就绪 | 节点: 0 | 连线: 0</span>
+        <span id="modeInfo" class="mode-badge">选择模式</span>
+      </div>
+    </div>
+
+    <!-- Right Panel: Properties -->
+    <div class="side-panel right-panel" id="rightPanel">
+      <div class="panel-header">
+        <h3><i class="fas fa-sliders-h"></i> 属性面板</h3>
+        <button class="panel-toggle" id="toggleRight"><i class="fas fa-chevron-right"></i></button>
+      </div>
+      <div class="panel-body" id="propertiesBody">
+        <div class="empty-state">
+          <i class="fas fa-mouse-pointer"></i>
+          <p>选择一个节点或连线<br>查看和编辑属性</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edge Mode Overlay -->
+  <div class="overlay-hint" id="edgeModeHint" style="display:none;">
+    <i class="fas fa-info-circle"></i>
+    连线模式：点击源节点，然后点击目标节点 | 按 <kbd>Esc</kbd> 退出
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-overlay" id="importModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><i class="fas fa-file-import"></i> 导入拓扑数据</h3>
+        <button class="modal-close" id="closeImport">&times;</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="importData" placeholder="粘贴 JSON 数据到这里..."></textarea>
+        <div class="modal-hint">支持从 "导出 JSON" 功能导出的数据格式</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelImport">取消</button>
+        <button class="btn btn-primary" id="confirmImport">导入</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json" style="display:none;">
+
+  <script src="app.js"></script>
+</body>
+</html>
